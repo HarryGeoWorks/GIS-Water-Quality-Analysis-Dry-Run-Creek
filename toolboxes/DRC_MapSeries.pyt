@@ -1,41 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-DRC_MapSeries.pyt
-=================
-One ArcGIS Pro Python toolbox, one tool: "Make Map Series".
-
-Pick one or more measurements, one or more years and a statistic. The tool makes
-ONE LAYOUT PAGE PER (measurement x year) and exports each page to PDF and/or PNG,
-so 3 measurements x 11 years = 33 finished maps from one run.
-
-How it works (each part is a numbered section below, small enough to review alone):
-  1. Settings and plain-Python helpers (no arcpy, so they can be tested anywhere)
-  2. Read SiteYear_Summary from DRC_TimeExplorer.gdb (made by 05_build_year_gdb)
-  3. Write MapSeries_Sites: one point per site x year x measurement, with the
-     chosen statistic in Value and a size/colour class 0-5 in SizeClass
-  4. Get or build the map and the layout (map frame, title, legend, north arrow,
-     scale bar, note). Built once; after that the SAME layout is reused, so you can
-     restyle it by hand in Pro and every later run keeps your changes.
-  5. Loop: for each page set the layer's definition query, the title and note
-     text, then export. Optionally join all PDFs into one multi-page PDF.
-  6. The toolbox classes (parameters, dropdown lists, execute)
-
-Rules carried over from the database work (preserve first):
-  * Statistics come from SiteYear_Summary, where only ResultFlag = 'Numeric'
-    values were used. Flagged and missing cells are counted, never averaged.
-  * A site with no numeric value that year is still drawn, as a small grey
-    "No numeric value" point, not dropped and not shown as zero.
-  * Units are never converted: "Chloride | ppm" and "Chloride | mg/L" are
-    different measurements and get different maps.
-  * By default every year of one measurement uses the SAME classes, so a big red
-    circle in 2016 and in 2024 means the same range of values.
-
-Layout element names the tool looks for (if you make your own layout, give its
-text elements these names in Pro: Element > Properties > Name):
-  DRC_Title, DRC_Subtitle, DRC_Note, DRC_Legend   (missing ones are skipped)
-
-No pandas: only arcpy, csv, os, re and datetime.
-"""
 
 import csv
 import datetime as dt
@@ -44,9 +7,8 @@ import re
 
 import arcpy
 
-# ---------------------------------------------------------------------------
 # 1. Settings and plain-Python helpers
-# ---------------------------------------------------------------------------
+
 DEFAULT_GDB = r"D:\GIS_RESEARCH\00_Iowa_WaterQuality\02_ArcGIS\DryRunCreek\TimeExplorer\DRC_TimeExplorer.gdb"
 SUMMARY_FC = "SiteYear_Summary"
 OUT_FC = "MapSeries_Sites"
@@ -141,9 +103,9 @@ def cosmetic(what, fn):
         arcpy.AddWarning(f"Skipped {what}: {e}")
 
 
-# ---------------------------------------------------------------------------
+
 # 2. Read SiteYear_Summary
-# ---------------------------------------------------------------------------
+
 SUMMARY_FIELDS = ["SiteID", "SampleYear", "ParamCode", "Units", "N_Numeric",
                   "N_Flagged", "N_Missing", "MedianVal", "MeanVal", "MinVal", "MaxVal"]
 
@@ -171,10 +133,9 @@ def read_choices(gdb):
     return sorted(meas), sorted(years)
 
 
-# ---------------------------------------------------------------------------
+
 # 3. Write MapSeries_Sites (created once, emptied and refilled on later runs,
 #    so the layer in the map keeps pointing at it)
-# ---------------------------------------------------------------------------
 def write_points(gdb, points):
     fc = os.path.join(gdb, OUT_FC)
     if not arcpy.Exists(fc):
@@ -197,9 +158,9 @@ def write_points(gdb, points):
     return fc
 
 
-# ---------------------------------------------------------------------------
+
 # 4. Map, layer, symbols and layout
-# ---------------------------------------------------------------------------
+
 def get_map(aprx, name):
     """The map called `name`; made (with a light grey basemap) if it is not there."""
     for m in aprx.listMaps(name):
@@ -304,9 +265,9 @@ def zoom_to(mf, lyr):
     mf.camera.scale *= 1.2
 
 
-# ---------------------------------------------------------------------------
+
 # 5. The loop that makes the maps
-# ---------------------------------------------------------------------------
+
 def make_series(aprx, gdb, pages, stat, class_mode, out_folder, fmt, dpi,
                 combine, map_name, layout_name):
     m = get_map(aprx, map_name)
@@ -373,9 +334,9 @@ def make_series(aprx, gdb, pages, stat, class_mode, out_folder, fmt, dpi,
     return len(index)
 
 
-# ---------------------------------------------------------------------------
+
 # 6. Toolbox
-# ---------------------------------------------------------------------------
+
 class Toolbox(object):
     def __init__(self):
         self.label = "Dry Run Creek Map Series"

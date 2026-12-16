@@ -51,6 +51,9 @@ GIS-Water-Quality-Analysis-Dry-Run-Creek/
 ├── config.example.py
 ├── scripts/
 │   └── README.md
+├── toolboxes/
+│   ├── README.md
+│   └── DRC_MapSeries.pyt   # arcpy.mp map series toolbox
 ├── figures/
 ├── docs/
 └── notebooks/
